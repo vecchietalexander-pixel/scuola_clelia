@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gioco delle Tabelline</title>
+  <style>
+    :root{
+      --pink:#ff4f9a;
+      --purple:#7b2cbf;
+      --text:#3a2e39;
+      --danger:#ff4d6d;
+      --success:#38b000;
+      --shadow:0 8px 20px rgba(0,0,0,.15);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+
+    html, body{
+      margin:0;
+      padding:0;
+      width:100%;
+      min-height:100%;
+      font-family:"Trebuchet MS","Comic Sans MS",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, #fff6a8 0 8%, transparent 9%),
+        radial-gradient(circle at 80% 30%, #ffd6e7 0 8%, transparent 9%),
+        radial-gradient(circle at 10% 80%, #caffbf 0 8%, transparent 9%),
+        radial-gradient(circle at 90% 85%, #a0c4ff 0 8%, transparent 9%),
+        linear-gradient(135deg, #ffd6e0, #c8f7ff 50%, #fff7c2);
+      overflow-x:hidden;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px;
+    }
+
+    .title{
+      text-align:center;
+      font-size:clamp(1.8rem, 3vw, 3rem);
+      margin:6px 0;
+      color:#ff3f8e;
+      text-shadow:2px 2px 0 #fff;
+    }
+
+    .subtitle{
+      text-align:center;
+      margin:0 0 14px;
+      font-size:1rem;
+    }
+
+    .card{
+      background:rgba(255,255,255,.90);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      margin-bottom:14px;
+    }
+
+    .topbar{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:14px;
+    }
+
+    @media (max-width:900px){
+      .topbar{grid-template-columns:1fr;}
+    }
+
+    .section-title{
+      font-size:1.15rem;
+      margin:0 0 10px;
+      color:#7b2cbf;
+    }
+
+    .tables-grid{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(52px,1fr));
+      gap:8px;
+    }
+
+    @media (max-width:600px){
+      .tables-grid{grid-template-columns:repeat(3, minmax(52px,1fr));}
+    }
+
+    .table-chip input{display:none;}
+
+    .table-chip label{
+      display:block;
+      text-align:center;
+      padding:11px 8px;
+      border-radius:16px;
+      background:linear-gradient(180deg,#fff,#ffe8f1);
+      border:3px solid transparent;
+      cursor:pointer;
+      font-weight:bold;
+      font-size:1.05rem;
+      transition:.18s;
+      box-shadow:0 4px 10px rgba(0,0,0,.08);
+      user-select:none;
+    }
+
+    .table-chip input:checked + label{
+      background:linear-gradient(180deg,#ffe66d,#ffb703);
+      border-color:#ff8fab;
+      transform:translateY(-2px) scale(1.03);
+    }
+
+    .controls{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .btn{
+      border:none;
+      border-radius:18px;
+      padding:12px 16px;
+      font-size:1rem;
+      font-weight:bold;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      transition:transform .12s ease;
+    }
+
+    .btn:hover{transform:translateY(-2px);}
+
+    .btn-primary{
+      background:linear-gradient(135deg,#ff4d9d,#ff85a1);
+      color:white;
+    }
+
+    .btn-secondary{
+      background:linear-gradient(135deg,#7bdff2,#48cae4);
+      color:#083344;
+    }
+
+    .btn-warning{
+      background:linear-gradient(135deg,#ffd166,#ffb703);
+      color:#5f370e;
+    }
+
+    .small-note{
+      font-size:.93rem;
+      opacity:.9;
+      line-height:1.45;
+    }
+
+    /* FRAME */
+    .game-frame{
+      position:fixed;
+      inset:0;
+      background:rgba(255,255,255,.18);
+      backdrop-filter:blur(8px);
+      z-index:9999;
+      display:none;
+      padding:8px;
+    }
+
+    .game-frame.active{
+      display:block;
+    }
+
+    .game-window{
+      width:100%;
+      height:100%;
+      background:rgba(255,255,255,.96);
+      border-radius:26px;
+      box-shadow:0 20px 40px rgba(0,0,0,.18);
+      display:grid;
+      grid-template-rows:auto auto auto auto 1fr;
+      gap:6px;
+      padding:8px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .game-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+
+    .game-top h2{
+      margin:0;
+      color:#7b2cbf;
+      font-size:1.15rem;
+    }
+
+    .close-btn{
+      border:none;
+      border-radius:14px;
+      padding:8px 12px;
+      font-size:.95rem;
+      font-weight:bold;
+      cursor:pointer;
+      background:linear-gradient(135deg,#ff758f,#ff4d6d);
+      color:#fff;
+      box-shadow:var(--shadow);
+    }
+
+    .status-row{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+    }
+
+    .status-box{
+      background:linear-gradient(180deg,#ffffff,#f9f4ff);
+      border-radius:16px;
+      padding:8px;
+      text-align:center;
+      box-shadow:0 4px 10px rgba(0,0,0,.06);
+    }
+
+    .status-box .big{
+      font-size:clamp(1.1rem, 1.8vw, 1.7rem);
+      font-weight:bold;
+      color:#ff3f8e;
+      line-height:1.1;
+      margin-top:2px;
+    }
+
+    .question-wrap{
+      text-align:center;
+      line-height:1.1;
+    }
+
+    .character{
+      font-size:clamp(1.7rem, 2.2vw, 2.7rem);
+      display:inline-block;
+      animation:bounce 1.2s infinite;
+      line-height:1;
+    }
+
+    @keyframes bounce{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-4px)}
+    }
+
+    .question{
+      font-size:clamp(1.7rem, 3.4vw, 3.2rem);
+      font-weight:900;
+      color:#7b2cbf;
+      text-shadow:2px 2px 0 #fff;
+      margin:2px 0;
+      line-height:1.05;
+    }
+
+    .hint{
+      font-size:clamp(.85rem, 1.2vw, 1rem);
+      font-weight:bold;
+      color:#5c5470;
+      margin:0;
+    }
+
+    .feedback{
+      min-height:20px;
+      text-align:center;
+      font-size:.95rem;
+      font-weight:bold;
+      margin:0;
+      line-height:1.1;
+    }
+
+    .feedback.ok{color:var(--success);}
+    .feedback.bad{color:var(--danger);}
+
+    .board-area{
+      min-height:0;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+      padding:0 4px 4px;
+    }
+
+    .numbers-grid{
+      width:min(96vw, 1080px);
+      height:100%;
+      display:grid;
+      grid-template-columns:repeat(10, 1fr);
+      grid-template-rows:repeat(10, 1fr);
+      gap:4px;
+      padding:6px;
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(239,246,255,.96));
+      box-shadow:
+        inset 0 2px 8px rgba(0,0,0,.04),
+        0 3px 12px rgba(0,0,0,.05);
+      border:2px solid #edf3ff;
+    }
+
+    .number-btn{
+      border:none;
+      border-radius:8px;
+      width:100%;
+      height:100%;
+      min-width:0;
+      min-height:0;
+      font-size:clamp(.62rem, 1vw, 1rem);
+      font-weight:800;
+      cursor:pointer;
+      background:linear-gradient(180deg,#ffffff,#eef8ff);
+      color:#4a3b47;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        0 2px 5px rgba(0,0,0,.06);
+      transition:transform .08s ease, background .15s ease;
+      border:1px solid #e9f0fb;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+      line-height:1;
+    }
+
+    .number-btn:hover{
+      transform:scale(1.03);
+    }
+
+    .number-btn.correct{
+      background:linear-gradient(135deg,#b7efc5,#70e000);
+      color:#114b1f;
+      border-color:#98e29f;
+    }
+
+    .number-btn.wrong{
+      background:linear-gradient(135deg,#ffccd5,#ff4d6d);
+      color:white;
+      border-color:#ff90a6;
+    }
+
+    .number-btn:disabled{
+      opacity:.96;
+      cursor:not-allowed;
+    }
+
+    .countdown{
+      position:absolute;
+      right:12px;
+      bottom:12px;
+      width:68px;
+      height:68px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem;
+      font-weight:bold;
+      color:white;
+      background:linear-gradient(135deg,#ff4d6d,#ff758f);
+      box-shadow:0 8px 18px rgba(255,77,109,.35);
+      border:4px solid rgba(255,255,255,.75);
+      z-index:20;
+    }
+
+    .countdown.low{
+      animation:pulse .7s infinite;
+    }
+
+    @keyframes pulse{
+      0%{transform:scale(1)}
+      50%{transform:scale(1.08)}
+      100%{transform:scale(1)}
+    }
+
+    .end-screen{
+      display:none;
+    }
+
+    .result-box{
+      text-align:center;
+    }
+
+    .result-title{
+      font-size:2rem;
+      margin:10px 0;
+    }
+
+    .stars{
+      font-size:2rem;
+      margin:10px 0;
+    }
+
+    .records-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin-top:18px;
+    }
+
+    @media (max-width:900px){
+      .records-grid{grid-template-columns:1fr;}
+      .status-row{grid-template-columns:repeat(2,1fr);}
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      border-radius:18px;
+      overflow:hidden;
+      background:white;
+      box-shadow:0 4px 12px rgba(0,0,0,.08);
+    }
+
+    th, td{
+      padding:10px;
+      text-align:center;
+      border-bottom:1px solid #eee;
+      font-size:.95rem;
+    }
+
+    th{
+      background:linear-gradient(135deg,#cdb4db,#a2d2ff);
+    }
+
+    tr:nth-child(even){
+      background:#fff8fc;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:bold;
+      background:#ffe66d;
+    }
+
+    .sparkles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:10000;
+    }
+
+    .spark{
+      position:absolute;
+      font-size:22px;
+      animation:fly 1s ease-out forwards;
+    }
+
+    @keyframes fly{
+      from{transform:translateY(0) scale(.6); opacity:1;}
+      to{transform:translateY(-70px) scale(1.3); opacity:0;}
+    }
+
+    @media (max-width:700px){
+      .game-window{
+        border-radius:18px;
+        padding:6px;
+      }
+
+      .game-top h2{font-size:1rem;}
+      .close-btn{padding:7px 10px; font-size:.88rem;}
+      .status-box{padding:6px;}
+      .question{font-size:clamp(1.45rem, 5vw, 2.4rem);}
+      .character{font-size:1.8rem;}
+      .hint{font-size:.8rem;}
+      .feedback{font-size:.82rem;}
+      .numbers-grid{
+        gap:3px;
+        padding:4px;
+      }
+      .number-btn{
+        font-size:clamp(.5rem, 1.7vw, .8rem);
+        border-radius:6px;
+      }
+      .countdown{
+        width:56px;
+        height:56px;
+        font-size:1.2rem;
+        right:8px;
+        bottom:8px;
+      }
+    }
+
+    @media (max-height:760px){
+      .game-window{
+        gap:4px;
+        padding:6px;
+      }
+
+      .game-top h2{font-size:1rem;}
+      .close-btn{padding:7px 10px;}
+      .status-box{padding:6px;}
+      .question{font-size:clamp(1.4rem, 3vw, 2.4rem);}
+      .character{font-size:1.8rem;}
+      .hint{font-size:.8rem;}
+      .feedback{font-size:.82rem; min-height:16px;}
+      .numbers-grid{
+        gap:3px;
+        padding:4px;
+      }
+      .number-btn{
+        font-size:clamp(.52rem, .9vw, .82rem);
+        border-radius:6px;
+      }
+      .countdown{
+        width:56px;
+        height:56px;
+        font-size:1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">🌟 Gioco delle Tabelline 🌟</h1>
+    <p class="subtitle">Scegli le tabelline e clicca il numero giusto!</p>
+
+    <div class="topbar">
+      <div class="card">
+        <h2 class="section-title">🎯 Scegli le tabelline</h2>
+        <div class="tables-grid" id="tablesGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🕹️ Regole</h2>
+        <div class="controls">
+          <div class="small-note">
+            - Scegli una o più tabelline da 1 a 10<br>
+            - Hai <b>10 secondi</b> per ogni risposta<br>
+            - Le domande sono <b>20</b><br>
+            - Puoi fare al massimo <b>3 errori</b><br>
+            - Devi cliccare il numero giusto nella tabella da 1 a 100
+          </div>
+          <button class="btn btn-primary" id="startBtn">Inizia a giocare</button>
+          <button class="btn btn-secondary" id="showRecordsBtn">Mostra il wall dei record</button>
+          <button class="btn btn-warning" id="clearRecordsBtn">Cancella record</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card end-screen" id="endScreen">
+      <div class="result-box">
+        <div class="result-title" id="endTitle">Hai vinto! 🎉</div>
+        <div class="stars" id="stars">⭐⭐⭐</div>
+        <p id="endSummary"></p>
+        <button class="btn btn-primary" id="playAgainBtn">Gioca ancora</button>
+      </div>
+
+      <div class="records-grid">
+        <div>
+          <h2 class="section-title">🏆 Storico partite</h2>
+          <div id="historyTableWrap"></div>
+        </div>
+        <div>
+          <h2 class="section-title">👑 Wall dei record</h2>
+          <div id="wallRecordsWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="recordsStandalone" style="display:none;">
+      <div class="records-grid">
+        <div>
+          <h2 class="section-title">🏆 Storico partite</h2>
+          <div id="historyStandaloneWrap"></div>
+        </div>
+        <div>
+          <h2 class="section-title">👑 Wall dei record</h2>
+          <div id="wallStandaloneWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-frame" id="gameFrame">
+    <div class="game-window">
+      <div class="game-top">
+        <h2>🌈 Gioco in corso</h2>
+        <button class="close-btn" id="closeGameBtn">Chiudi ✖</button>
+      </div>
+
+      <div class="status-row">
+        <div class="status-box">
+          <div>Domanda</div>
+          <div class="big"><span id="qIndex">1</span>/20</div>
+        </div>
+        <div class="status-box">
+          <div>Errori</div>
+          <div class="big"><span id="mistakes">0</span>/3</div>
+        </div>
+        <div class="status-box">
+          <div>Giuste</div>
+          <div class="big" id="correctCount">0</div>
+        </div>
+        <div class="status-box">
+          <div>Tempo totale</div>
+          <div class="big" id="totalTime">0.0s</div>
+        </div>
+      </div>
+
+      <div class="question-wrap">
+        <div class="character" id="character">🦄</div>
+        <div class="question" id="questionText">3 × 6 = ?</div>
+        <p class="hint">Clicca il numero giusto qui sotto 👇</p>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="board-area">
+        <div class="numbers-grid" id="numbersGrid"></div>
+      </div>
+
+      <div class="countdown" id="countdown">10</div>
+    </div>
+  </div>
+
+  <div class="sparkles" id="sparkles"></div>
+
+  <script>
+    const TOTAL_QUESTIONS = 20;
+    const TIME_PER_QUESTION = 10;
+    const MAX_MISTAKES = 3;
+    const STORAGE_KEY = "tabelline_records_v7";
+
+    const tablesGrid = document.getElementById("tablesGrid");
+    const startBtn = document.getElementById("startBtn");
+    const showRecordsBtn = document.getElementById("showRecordsBtn");
+    const clearRecordsBtn = document.getElementById("clearRecordsBtn");
+    const endScreen = document.getElementById("endScreen");
+    const recordsStandalone = document.getElementById("recordsStandalone");
+
+    const gameFrame = document.getElementById("gameFrame");
+    const closeGameBtn = document.getElementById("closeGameBtn");
+
+    const qIndexEl = document.getElementById("qIndex");
+    const mistakesEl = document.getElementById("mistakes");
+    const correctCountEl = document.getElementById("correctCount");
+    const totalTimeEl = document.getElementById("totalTime");
+    const questionText = document.getElementById("questionText");
+    const feedback = document.getElementById("feedback");
+    const countdownEl = document.getElementById("countdown");
+    const character = document.getElementById("character");
+    const numbersGrid = document.getElementById("numbersGrid");
+
+    const endTitle = document.getElementById("endTitle");
+    const stars = document.getElementById("stars");
+    const endSummary = document.getElementById("endSummary");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const historyTableWrap = document.getElementById("historyTableWrap");
+    const wallRecordsWrap = document.getElementById("wallRecordsWrap");
+    const historyStandaloneWrap = document.getElementById("historyStandaloneWrap");
+    const wallStandaloneWrap = document.getElementById("wallStandaloneWrap");
+    const sparkles = document.getElementById("sparkles");
+
+    let game = null;
+    let timerInterval = null;
+    let questionStartTime = null;
+    let acceptingAnswer = false;
+    let audioCtx = null;
+
+    const mascots = ["🦄","🐻","🐱","🐼","🐰","🌈","⭐","🦋","🐶","🍭"];
+
+    function initAudio(){
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+      }
+    }
+
+    function tone(freq, start, duration, type="sine", volume=0.18){
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + duration);
+    }
+
+    function playCorrectSound(){
+      initAudio();
+      const now = audioCtx.currentTime;
+      tone(523.25, now, 0.18, "triangle", 0.15);
+      tone(659.25, now + 0.14, 0.18, "triangle", 0.15);
+      tone(783.99, now + 0.28, 0.25, "triangle", 0.18);
+    }
+
+    function playWrongSound(){
+      initAudio();
+      const now = audioCtx.currentTime;
+      tone(220, now, 0.2, "sawtooth", 0.18);
+      tone(170, now + 0.18, 0.28, "sawtooth", 0.2);
+    }
+
+    function playTimeoutBeep(){
+      initAudio();
+      const now = audioCtx.currentTime;
+      for(let i=0;i<4;i++){
+        tone(i % 2 === 0 ? 1100 : 1500, now + i*0.16, 0.1, "square", 0.22);
+      }
+    }
+
+    function playVictoryMusic(){
+      initAudio();
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      notes.forEach((n, i) => tone(n, now + i*0.18, 0.22, "triangle", 0.16));
+    }
+
+    function initTableChoices(){
+      for(let i=1; i<=10; i++){
+        const div = document.createElement("div");
+        div.className = "table-chip";
+        div.innerHTML = `
+          <input type="checkbox" id="table-${i}" value="${i}">
+          <label for="table-${i}">${i}</label>
+        `;
+        tablesGrid.appendChild(div);
+      }
+    }
+
+    function getSelectedTables(){
+      return [...document.querySelectorAll('#tablesGrid input:checked')].map(i => Number(i.value));
+    }
+
+    function randomFrom(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateQuestions(selectedTables){
+      const questions = [];
+      for(let i=0; i<TOTAL_QUESTIONS; i++){
+        const a = randomFrom(selectedTables);
+        const b = Math.floor(Math.random() * 10) + 1;
+        questions.push({ a, b, answer: a * b });
+      }
+      return questions;
+    }
+
+    function createNumbersGrid(){
+      numbersGrid.innerHTML = "";
+      for(let i=1; i<=100; i++){
+        const btn = document.createElement("button");
+        btn.className = "number-btn";
+        btn.textContent = i;
+        btn.dataset.value = i;
+        btn.addEventListener("click", () => chooseNumber(i, btn));
+        numbersGrid.appendChild(btn);
+      }
+    }
+
+    function disableGrid(){
+      [...numbersGrid.querySelectorAll(".number-btn")].forEach(b => b.disabled = true);
+    }
+
+    function enableGrid(){
+      [...numbersGrid.querySelectorAll(".number-btn")].forEach(b => {
+        b.disabled = false;
+        b.classList.remove("correct", "wrong");
+      });
+    }
+
+    function updateStatus(){
+      qIndexEl.textContent = Math.min(game.current + 1, TOTAL_QUESTIONS);
+      mistakesEl.textContent = game.mistakes;
+      correctCountEl.textContent = game.correct;
+      totalTimeEl.textContent = game.totalTime.toFixed(1) + "s";
+    }
+
+    function openGameFrame(){
+      gameFrame.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeGameFrame(){
+      gameFrame.classList.remove("active");
+      document.body.style.overflow = "";
+      clearInterval(timerInterval);
+      acceptingAnswer = false;
+    }
+
+    function startGame(){
+      initAudio();
+
+      const selectedTables = getSelectedTables();
+      if(selectedTables.length === 0){
+        alert("Scegli almeno una tabellina! 😊");
+        return;
+      }
+
+      openGameFrame();
+      endScreen.style.display = "none";
+      recordsStandalone.style.display = "none";
+
+      game = {
+        selectedTables,
+        questions: generateQuestions(selectedTables),
+        current: 0,
+        mistakes: 0,
+        correct: 0,
+        totalTime: 0,
+        answers: []
+      };
+
+      createNumbersGrid();
+      updateStatus();
+      showQuestion();
+    }
+
+    function showQuestion(){
+      if(game.current >= TOTAL_QUESTIONS || game.mistakes > MAX_MISTAKES){
+        endGame();
+        return;
+      }
+
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      character.textContent = randomFrom(mascots);
+      enableGrid();
+
+      const q = game.questions[game.current];
+      questionText.textContent = `${q.a} × ${q.b} = ?`;
+
+      countdownEl.textContent = TIME_PER_QUESTION;
+      countdownEl.classList.remove("low");
+
+      let timeLeft = TIME_PER_QUESTION;
+      questionStartTime = performance.now();
+      acceptingAnswer = true;
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        countdownEl.textContent = timeLeft;
+
+        if(timeLeft <= 3) countdownEl.classList.add("low");
+
+        if(timeLeft <= 0){
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+
+      updateStatus();
+    }
+
+    function chooseNumber(value, btn){
+      if(!acceptingAnswer || !game) return;
+
+      acceptingAnswer = false;
+      clearInterval(timerInterval);
+      disableGrid();
+
+      const q = game.questions[game.current];
+      const elapsed = (performance.now() - questionStartTime) / 1000;
+      game.totalTime += elapsed;
+
+      const isCorrect = value === q.answer;
+
+      if(isCorrect){
+        game.correct++;
+        btn.classList.add("correct");
+        feedback.textContent = "Bravissima! Hai scelto giusto! 💖";
+        feedback.className = "feedback ok";
+        playCorrectSound();
+        launchSparkles();
+      } else {
+        game.mistakes++;
+        btn.classList.add("wrong");
+
+        const correctBtn = [...numbersGrid.querySelectorAll(".number-btn")]
+          .find(b => Number(b.dataset.value) === q.answer);
+
+        if(correctBtn) correctBtn.classList.add("correct");
+
+        feedback.textContent = `Ops! La risposta giusta era ${q.answer} 😅`;
+        feedback.className = "feedback bad";
+        playWrongSound();
+      }
+
+      game.answers.push({
+        question: `${q.a}x${q.b}`,
+        correctAnswer: q.answer,
+        userAnswer: value,
+        result: isCorrect ? "giusta" : "errore",
+        time: elapsed.toFixed(2)
+      });
+
+      updateStatus();
+      game.current++;
+
+      setTimeout(() => {
+        if(game.mistakes > MAX_MISTAKES) endGame();
+        else showQuestion();
+      }, 900);
+    }
+
+    function handleTimeout(){
+      if(!acceptingAnswer || !game) return;
+
+      acceptingAnswer = false;
+      disableGrid();
+
+      const q = game.questions[game.current];
+      game.totalTime += TIME_PER_QUESTION;
+      game.mistakes++;
+
+      const correctBtn = [...numbersGrid.querySelectorAll(".number-btn")]
+        .find(b => Number(b.dataset.value) === q.answer);
+
+      if(correctBtn) correctBtn.classList.add("correct");
+
+      feedback.textContent = `Tempo scaduto! La risposta era ${q.answer} ⏰`;
+      feedback.className = "feedback bad";
+      playTimeoutBeep();
+
+      game.answers.push({
+        question: `${q.a}x${q.b}`,
+        correctAnswer: q.answer,
+        userAnswer: "-",
+        result: "tempo scaduto",
+        time: TIME_PER_QUESTION.toFixed(2)
+      });
+
+      updateStatus();
+      game.current++;
+
+      setTimeout(() => {
+        if(game.mistakes > MAX_MISTAKES) endGame();
+        else showQuestion();
+      }, 1100);
+    }
+
+    function launchSparkles(){
+      const icons = ["✨","⭐","💖","🌈"];
+      for(let i=0; i<12; i++){
+        const s = document.createElement("div");
+        s.className = "spark";
+        s.textContent = randomFrom(icons);
+        s.style.left = (window.innerWidth / 2 + (Math.random()*180 - 90)) + "px";
+        s.style.top = (window.innerHeight / 2 + (Math.random()*80 - 40)) + "px";
+        sparkles.appendChild(s);
+        setTimeout(() => s.remove(), 1000);
+      }
+    }
+
+    function endGame(){
+      clearInterval(timerInterval);
+      closeGameFrame();
+      endScreen.style.display = "block";
+
+      const won = game.current >= TOTAL_QUESTIONS && game.mistakes <= MAX_MISTAKES;
+
+      if(won) playVictoryMusic();
+
+      let starText = "⭐";
+      if(won && game.mistakes === 0) starText = "⭐⭐⭐";
+      else if(won && game.mistakes <= 2) starText = "⭐⭐";
+      else if(won) starText = "⭐";
+
+      endTitle.textContent = won ? "Hai vinto! 🎉" : "Riprova! 💪";
+      stars.textContent = starText;
+      endSummary.innerHTML = `
+        Hai risposto bene a <b>${game.correct}</b> domande su <b>${TOTAL_QUESTIONS}</b>.<br>
+        Errori: <b>${game.mistakes}</b><br>
+        Tempo totale: <b>${game.totalTime.toFixed(1)} secondi</b><br>
+        Tabelline scelte: <b>${game.selectedTables.join(", ")}</b>
+      `;
+
+      saveRecord({
+        date: new Date().toLocaleString("it-IT"),
+        tables: game.selectedTables.join(", "),
+        correct: game.correct,
+        mistakes: game.mistakes,
+        totalTime: Number(game.totalTime.toFixed(2)),
+        won
+      });
+
+      renderRecords(historyTableWrap, wallRecordsWrap);
+      renderRecords(historyStandaloneWrap, wallStandaloneWrap);
+      window.scrollTo({ top: endScreen.offsetTop - 10, behavior: "smooth" });
+    }
+
+    function saveRecord(record){
+      const records = loadRecords();
+      records.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function loadRecords(){
+      try{
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderRecords(historyTarget, wallTarget){
+      const records = loadRecords();
+
+      if(records.length === 0){
+        historyTarget.innerHTML = "<p>Nessuna partita ancora.</p>";
+        wallTarget.innerHTML = "<p>Nessun record ancora.</p>";
+        return;
+      }
+
+      historyTarget.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tabelline</th>
+              <th>Giuste</th>
+              <th>Errori</th>
+              <th>Tempo</th>
+              <th>Esito</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${[...records].reverse().map(r => `
+              <tr>
+                <td>${r.date}</td>
+                <td>${r.tables}</td>
+                <td>${r.correct}</td>
+                <td>${r.mistakes}</td>
+                <td>${r.totalTime}s</td>
+                <td>${r.won ? "✅" : "❌"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      const onlyWins = records.filter(r => r.won);
+      const bestTime = [...onlyWins].sort((a,b) => a.totalTime - b.totalTime)[0];
+      const leastMistakes = [...records].sort((a,b) => a.mistakes - b.mistakes || a.totalTime - b.totalTime)[0];
+      const bestCorrect = [...records].sort((a,b) => b.correct - a.correct || a.totalTime - b.totalTime)[0];
+
+      wallTarget.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Record</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>⚡ Miglior tempo</td>
+              <td>${bestTime ? `<span class="badge">${bestTime.totalTime}s</span> (${bestTime.date})` : "Nessuna vittoria ancora"}</td>
+            </tr>
+            <tr>
+              <td>🎯 Meno errori</td>
+              <td><span class="badge">${leastMistakes.mistakes}</span> errori - ${leastMistakes.date}</td>
+            </tr>
+            <tr>
+              <td>🌟 Più risposte giuste</td>
+              <td><span class="badge">${bestCorrect.correct}</span> giuste - ${bestCorrect.date}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    startBtn.addEventListener("click", startGame);
+    playAgainBtn.addEventListener("click", startGame);
+    closeGameBtn.addEventListener("click", closeGameFrame);
+
+    showRecordsBtn.addEventListener("click", () => {
+      recordsStandalone.style.display = "block";
+      endScreen.style.display = "none";
+      renderRecords(historyStandaloneWrap, wallStandaloneWrap);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    });
+
+    clearRecordsBtn.addEventListener("click", () => {
+      if(confirm("Vuoi davvero cancellare tutti i record?")){
+        localStorage.removeItem(STORAGE_KEY);
+        renderRecords(historyStandaloneWrap, wallStandaloneWrap);
+        renderRecords(historyTableWrap, wallRecordsWrap);
+        alert("Record cancellati!");
+      }
+    });
+
+    initTableChoices();
+    renderRecords(historyStandaloneWrap, wallStandaloneWrap);
+  </script>
+</body>
+</html>

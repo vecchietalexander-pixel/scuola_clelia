@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wild Animals Academy</title>
+  <style>
+    :root{
+      --bg1:#fff8dc;
+      --bg2:#dff6ff;
+      --panel:#ffffffee;
+      --text:#263238;
+      --primary:#ff8a65;
+      --secondary:#4fc3f7;
+      --purple:#7e57c2;
+      --green:#43a047;
+      --red:#e53935;
+      --gold:#ffca28;
+      --shadow:0 12px 30px rgba(0,0,0,.14);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Trebuchet MS","Comic Sans MS",Arial,sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left, var(--bg1) 0%, #fff3c4 35%, var(--bg2) 100%);
+    }
+
+    .container{
+      max-width:1250px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    .header{
+      background:var(--panel);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .header h1{
+      margin:0;
+      color:#ff7043;
+      font-size:clamp(28px,4vw,48px);
+    }
+
+    .header p{
+      margin:6px 0 0;
+      font-size:18px;
+    }
+
+    .menu{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    button{
+      border:none;
+      border-radius:18px;
+      padding:12px 16px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      transition:.18s transform, .18s opacity, .18s background;
+    }
+    button:hover{transform:translateY(-2px)}
+    button:active{transform:translateY(0)}
+
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-secondary{background:var(--secondary);color:#fff}
+    .btn-purple{background:var(--purple);color:#fff}
+    .btn-white{background:#fff;color:#333}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-red{background:var(--red);color:#fff}
+
+    .panel{
+      margin-top:18px;
+      background:var(--panel);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .mode-title{
+      margin:0;
+      color:#5c6bc0;
+      font-size:30px;
+    }
+
+    .status{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      background:#fff;
+      border-radius:999px;
+      padding:10px 14px;
+      box-shadow:var(--shadow);
+      font-weight:800;
+    }
+
+    .message{
+      min-height:34px;
+      margin:10px 0 18px;
+      font-size:21px;
+      font-weight:800;
+    }
+
+    .info{color:#3949ab}
+    .good{color:var(--green)}
+    .bad{color:var(--red)}
+
+    .grid{
+      display:grid;
+      gap:16px;
+    }
+
+    .study-grid,.quiz-grid{
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    }
+
+    .memory-grid{
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    }
+
+    .card{
+      background:#fff;
+      border-radius:24px;
+      padding:18px 14px;
+      box-shadow:var(--shadow);
+      text-align:center;
+      min-height:170px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      border:4px solid transparent;
+      transition:.18s transform,.18s background,.18s border-color;
+      user-select:none;
+    }
+
+    .card.clickable{cursor:pointer}
+    .card.clickable:hover{transform:translateY(-4px) scale(1.02)}
+
+    .emoji{
+      font-size:68px;
+      line-height:1;
+      margin-bottom:12px;
+    }
+
+    .en{
+      font-size:24px;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+
+    .it{
+      margin-top:6px;
+      color:#666;
+      font-size:16px;
+    }
+
+    .mini-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+      margin-top:12px;
+    }
+
+    .mini-actions button{
+      font-size:14px;
+      padding:8px 12px;
+      border-radius:14px;
+    }
+
+    .correct{border-color:var(--green);background:#efffef}
+    .wrong{border-color:var(--red);background:#fff2f2}
+
+    .hidden-card{
+      background:linear-gradient(135deg,#ffd180,#81d4fa);
+      position:relative;
+    }
+    .hidden-card .emoji,.hidden-card .en,.hidden-card .it{visibility:hidden}
+    .hidden-card::after{
+      content:"❓";
+      position:absolute;
+      font-size:42px;
+    }
+
+    .matched{
+      background:#e8f5e9;
+      border-color:var(--green);
+    }
+
+    .center-controls{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+
+    .ship-wrap{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    .target-panel{
+      background:#fff;
+      border-radius:24px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+
+    .target-panel .big-emoji{
+      font-size:92px;
+      line-height:1;
+      margin-bottom:10px;
+    }
+
+    .target-panel .big-word{
+      font-size:32px;
+      font-weight:900;
+      color:#3949ab;
+      margin:8px 0;
+    }
+
+    .target-panel .label{
+      color:#666;
+      font-size:17px;
+      font-weight:700;
+    }
+
+    .target-stat{
+      margin-top:10px;
+      background:#f7fbff;
+      border-radius:18px;
+      padding:10px;
+      font-weight:800;
+    }
+
+    canvas{
+      width:100%;
+      max-width:1000px;
+      height:auto;
+      background:linear-gradient(#08152d,#0c2450 55%,#143a7a);
+      border-radius:24px;
+      display:block;
+      box-shadow:var(--shadow);
+      border:4px solid rgba(255,255,255,.35);
+    }
+
+    .big-result{
+      text-align:center;
+      padding:22px 10px;
+      font-size:24px;
+      font-weight:900;
+    }
+
+    .rank{
+      font-size:30px;
+      color:#ff7043;
+      margin:10px 0;
+    }
+
+    .footer{
+      margin-top:16px;
+      text-align:center;
+      color:#666;
+      font-size:14px;
+    }
+
+    @media (max-width:960px){
+      .ship-wrap{grid-template-columns:1fr}
+    }
+
+    @media (max-width:700px){
+      .emoji{font-size:56px}
+      .mode-title{font-size:24px}
+      .message{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🦁 Wild Animals Academy</h1>
+        <p>Gioco competitivo per imparare nomi e pronunce in inglese.</p>
+      </div>
+      <div class="menu">
+        <button class="btn-primary" onclick="setMode('study')">Studio</button>
+        <button class="btn-secondary" onclick="setMode('listen')">Ascolta e Trova</button>
+        <button class="btn-white" onclick="setMode('memory')">Memory</button>
+        <button class="btn-purple" onclick="setMode('ship')">Astronave</button>
+        <button class="btn-white" onclick="setMode('pronunciation')">Pronunce</button>
+        <button class="btn-green" onclick="showHall()">Record</button>
+        <button class="btn-red" onclick="restartMode()">Ricomincia</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="topbar">
+        <h2 class="mode-title" id="modeTitle">Studio</h2>
+        <div class="status">
+          <div class="pill">Punti: <span id="score">0</span></div>
+          <div class="pill">Round: <span id="round">0</span></div>
+          <div class="pill">Combo: <span id="combo">0</span></div>
+          <div class="pill">Ascolti: <span id="heard">0</span></div>
+          <div class="pill">Record Astronave: <span id="shipBest">0</span></div>
+        </div>
+      </div>
+
+      <div class="message info" id="message">Clicca un animale per ascoltare la pronuncia.</div>
+      <div id="gameArea"></div>
+
+      <div class="footer">
+        Nell’astronave ora ci sono penalità vere: errori di tiro, bersaglio mancato e vite.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const animals = [
+      { id:"hippo", en:"HIPPO", speech:"hippo", it:"Ippopotamo", emoji:"🦛" },
+      { id:"bear", en:"BEAR", speech:"bear", it:"Orso", emoji:"🐻" },
+      { id:"snake", en:"SNAKE", speech:"snake", it:"Serpente", emoji:"🐍" },
+      { id:"crocodile", en:"CROCODILE", speech:"crocodile", it:"Coccodrillo", emoji:"🐊" },
+      { id:"monkey", en:"MONKEY", speech:"monkey", it:"Scimmia", emoji:"🐵" },
+      { id:"lion", en:"LION", speech:"lion", it:"Leone", emoji:"🦁" },
+      { id:"elephant", en:"ELEPHANT", speech:"elephant", it:"Elefante", emoji:"🐘" },
+      { id:"zebra", en:"ZEBRA", speech:"zebra", it:"Zebra", emoji:"🦓" },
+      { id:"giraffe", en:"GIRAFFE", speech:"giraffe", it:"Giraffa", emoji:"🦒" },
+      { id:"tiger", en:"TIGER", speech:"tiger", it:"Tigre", emoji:"🐯" }
+    ];
+
+    let mode = "study";
+    let score = 0;
+    let round = 0;
+    let heard = 0;
+    let combo = 0;
+    let englishVoice = null;
+
+    const modeTitle = document.getElementById("modeTitle");
+    const message = document.getElementById("message");
+    const gameArea = document.getElementById("gameArea");
+    const scoreEl = document.getElementById("score");
+    const roundEl = document.getElementById("round");
+    const heardEl = document.getElementById("heard");
+    const comboEl = document.getElementById("combo");
+    const shipBestEl = document.getElementById("shipBest");
+
+    shipBestEl.textContent = Number(localStorage.getItem("wild_animals_ship_best") || 0);
+
+    let currentQuizAnimal = null;
+    let currentQuizOptions = [];
+
+    let memoryDeck = [];
+    let flipped = [];
+    let matchedPairs = 0;
+    let lockBoard = false;
+    let memoryMoves = 0;
+    let memoryTimeStart = 0;
+
+    let pronunciationAnimal = null;
+    let pronunciationOptions = [];
+
+    let shipCanvas = null;
+    let shipCtx = null;
+    let shipAnimation = null;
+    let shipGame = null;
+
+    function updateStats(){
+      scoreEl.textContent = score;
+      roundEl.textContent = round;
+      heardEl.textContent = heard;
+      comboEl.textContent = combo;
+      shipBestEl.textContent = Number(localStorage.getItem("wild_animals_ship_best") || 0);
+    }
+
+    function setMessage(text, type="info"){
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    function loadVoices(){
+      const voices = speechSynthesis.getVoices();
+      englishVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase().includes("en-us")) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().includes("en-gb")) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+        null;
+    }
+
+    function speak(text, options = {}){
+      if(!("speechSynthesis" in window)) return;
+      const rate = options.rate ?? 0.88;
+      const pitch = options.pitch ?? 1.02;
+      const volume = options.volume ?? 1;
+      const delay = options.delay ?? 100;
+
+      speechSynthesis.cancel();
+      setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = englishVoice ? englishVoice.lang : "en-US";
+        if(englishVoice) utter.voice = englishVoice;
+        utter.rate = rate;
+        utter.pitch = pitch;
+        utter.volume = volume;
+        heard++;
+        updateStats();
+        speechSynthesis.speak(utter);
+      }, delay);
+    }
+
+    function speakAnimal(animal, slow=false){
+      if(slow) speak(animal.speech, {rate:0.55, pitch:1, delay:180});
+      else speak(animal.speech, {rate:0.88, pitch:1.02, delay:100});
+    }
+
+    function stopAllAudio(){
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+    }
+
+    function clearShipGame(){
+      if(shipAnimation){
+        cancelAnimationFrame(shipAnimation);
+        shipAnimation = null;
+      }
+      shipGame = null;
+    }
+
+    function resetCommon(){
+      stopAllAudio();
+      clearShipGame();
+      score = 0;
+      round = 0;
+      heard = 0;
+      combo = 0;
+      updateStats();
+    }
+
+    function setMode(newMode){
+      mode = newMode;
+      resetCommon();
+
+      if(mode === "study"){
+        modeTitle.textContent = "Studio";
+        renderStudy();
+      } else if(mode === "listen"){
+        modeTitle.textContent = "Ascolta e Trova";
+        startListenRound();
+      } else if(mode === "memory"){
+        modeTitle.textContent = "Memory Competitivo";
+        startMemory();
+      } else if(mode === "ship"){
+        modeTitle.textContent = "Astronave Competitiva";
+        startShipGame();
+      } else if(mode === "pronunciation"){
+        modeTitle.textContent = "Pronunce";
+        startPronunciationGame();
+      }
+    }
+
+    function restartMode(){
+      setMode(mode);
+    }
+
+    function addCorrectPoints(base){
+      const gain = base + combo * 2;
+      score += gain;
+      combo++;
+      updateStats();
+      return gain;
+    }
+
+    function addWrongPenalty(penalty){
+      score = Math.max(0, score - penalty);
+      combo = 0;
+      updateStats();
+    }
+
+    function loseLife(n=1){
+      if(!shipGame) return;
+      shipGame.lives -= n;
+      if(shipGame.lives < 0) shipGame.lives = 0;
+    }
+
+    function getRank(points){
+      if(points >= 120) return "LEGGENDA DELLA SAVANA 🏆";
+      if(points >= 80) return "CAMPIONESSA 🥇";
+      if(points >= 50) return "ESPLORATRICE ESPERTA 🌟";
+      if(points >= 25) return "BRAVA ESPLORATRICE ⭐";
+      return "PICCOLA APPRENDISTA 🐾";
+    }
+
+    function renderStudy(){
+      setMessage("Allenati: ascolta e ripeti i nomi degli animali.", "info");
+
+      const grid = document.createElement("div");
+      grid.className = "grid study-grid";
+
+      animals.forEach(animal => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="emoji">${animal.emoji}</div>
+          <div class="en">${animal.en}</div>
+          <div class="it">${animal.it}</div>
+          <div class="mini-actions">
+            <button class="btn-secondary">🔊 Ascolta</button>
+            <button class="btn-white">🐢 Lento</button>
+            <button class="btn-primary">🔁 2 volte</button>
+          </div>
+        `;
+
+        const buttons = card.querySelectorAll("button");
+        buttons[0].onclick = e => { e.stopPropagation(); setMessage(`${animal.en} = ${animal.it}`, "info"); speakAnimal(animal,false); };
+        buttons[1].onclick = e => { e.stopPropagation(); setMessage(`Ascolta piano: ${animal.en}`, "info"); speakAnimal(animal,true); };
+        buttons[2].onclick = e => {
+          e.stopPropagation();
+          setMessage(`Ripetizione doppia: ${animal.en}`, "info");
+          speakAnimal(animal,true);
+          setTimeout(() => speakAnimal(animal,false),1300);
+        };
+
+        card.onclick = () => {
+          setMessage(`${animal.en} = ${animal.it}`, "info");
+          speakAnimal(animal,false);
+        };
+
+        grid.appendChild(card);
+      });
+
+      gameArea.innerHTML = "";
+      gameArea.appendChild(grid);
+    }
+
+    function startListenRound(){
+      round++;
+      updateStats();
+
+      currentQuizAnimal = animals[Math.floor(Math.random() * animals.length)];
+      currentQuizOptions = shuffle([
+        currentQuizAnimal,
+        ...shuffle(animals.filter(a => a.id !== currentQuizAnimal.id)).slice(0, 3)
+      ]);
+
+      setMessage("Ascolta e scegli l’animale giusto.", "info");
+
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <div class="center-controls">
+          <button class="btn-primary" id="playNormal">🔊 Ascolta</button>
+          <button class="btn-white" id="playSlow">🐢 Ascolta piano</button>
+        </div>
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "grid quiz-grid";
+      grid.style.marginTop = "18px";
+
+      currentQuizOptions.forEach(animal => {
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.innerHTML = `
+          <div class="emoji">${animal.emoji}</div>
+          <div class="en">${animal.en}</div>
+          <div class="it">${animal.it}</div>
+        `;
+        card.onclick = () => checkListenAnswer(animal, card);
+        grid.appendChild(card);
+      });
+
+      wrap.appendChild(grid);
+      gameArea.innerHTML = "";
+      gameArea.appendChild(wrap);
+
+      document.getElementById("playNormal").onclick = () => speakAnimal(currentQuizAnimal,false);
+      document.getElementById("playSlow").onclick = () => speakAnimal(currentQuizAnimal,true);
+
+      setTimeout(() => speakAnimal(currentQuizAnimal,false), 350);
+    }
+
+    function checkListenAnswer(selectedAnimal, selectedCard){
+      const cards = [...document.querySelectorAll(".quiz-grid .card")];
+      cards.forEach(c => c.style.pointerEvents = "none");
+
+      if(selectedAnimal.id === currentQuizAnimal.id){
+        selectedCard.classList.add("correct");
+        const gain = addCorrectPoints(10);
+        setMessage(`Giusto! +${gain} punti.`, "good");
+        speak("Great!", {rate:0.9});
+      } else {
+        selectedCard.classList.add("wrong");
+        const idx = currentQuizOptions.findIndex(a => a.id === currentQuizAnimal.id);
+        if(cards[idx]) cards[idx].classList.add("correct");
+        addWrongPenalty(5);
+        setMessage(`Sbagliato. Era ${currentQuizAnimal.en}. -5 punti.`, "bad");
+        setTimeout(() => speakAnimal(currentQuizAnimal,true), 450);
+      }
+
+      setTimeout(() => startListenRound(), 1800);
+    }
+
+    function startMemory(){
+      round = 1;
+      score = 0;
+      combo = 0;
+      memoryMoves = 0;
+      memoryTimeStart = Date.now();
+      updateStats();
+
+      matchedPairs = 0;
+      flipped = [];
+      lockBoard = false;
+
+      const chosen = shuffle(animals).slice(0, 8);
+      memoryDeck = shuffle([
+        ...chosen.map(a => ({
+          key:a.id+"_emoji",
+          pairId:a.id,
+          type:"emoji",
+          emoji:a.emoji,
+          en:a.en,
+          it:a.it,
+          flipped:false,
+          matched:false
+        })),
+        ...chosen.map(a => ({
+          key:a.id+"_word",
+          pairId:a.id,
+          type:"word",
+          emoji:"🔤",
+          en:a.en,
+          it:a.it,
+          flipped:false,
+          matched:false
+        }))
+      ]);
+
+      setMessage("Memory competitivo: fai meno errori possibile.", "info");
+      renderMemory();
+    }
+
+    function renderMemory(){
+      const grid = document.createElement("div");
+      grid.className = "grid memory-grid";
+
+      memoryDeck.forEach((item, index) => {
+        const card = document.createElement("div");
+        const hidden = !item.flipped && !item.matched;
+        card.className = `card clickable ${hidden ? "hidden-card" : ""} ${item.matched ? "matched" : ""}`;
+
+        if(item.type === "emoji"){
+          card.innerHTML = `
+            <div class="emoji">${item.emoji}</div>
+            <div class="en">${item.en}</div>
+            <div class="it">${item.it}</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="emoji">${item.emoji}</div>
+            <div class="en">${item.en}</div>
+            <div class="it">parola</div>
+          `;
+        }
+
+        card.onclick = () => flipMemoryCard(index);
+        grid.appendChild(card);
+      });
+
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <div class="center-controls" style="margin-bottom:14px;">
+          <div class="pill">Mosse: ${memoryMoves}</div>
+          <div class="pill">Coppie: ${matchedPairs}/${memoryDeck.length/2}</div>
+        </div>
+      `;
+      wrap.appendChild(grid);
+
+      gameArea.innerHTML = "";
+      gameArea.appendChild(wrap);
+    }
+
+    function flipMemoryCard(index){
+      if(lockBoard) return;
+      const item = memoryDeck[index];
+      if(item.flipped || item.matched) return;
+
+      item.flipped = true;
+      flipped.push(index);
+      renderMemory();
+
+      if(flipped.length < 2) return;
+
+      memoryMoves++;
+      lockBoard = true;
+
+      const [i1, i2] = flipped;
+      const a = memoryDeck[i1];
+      const b = memoryDeck[i2];
+
+      if(a.pairId === b.pairId && a.type !== b.type){
+        a.matched = true;
+        b.matched = true;
+        matchedPairs++;
+        const gain = addCorrectPoints(8);
+        setMessage(`Coppia trovata: ${a.en}. +${gain} punti!`, "good");
+        speak(a.en.toLowerCase(), {rate:0.8});
+
+        flipped = [];
+        lockBoard = false;
+        renderMemory();
+
+        if(matchedPairs === memoryDeck.length / 2){
+          const seconds = Math.floor((Date.now() - memoryTimeStart) / 1000);
+          const bonusTime = Math.max(0, 60 - seconds);
+          const bonusMoves = Math.max(0, 30 - memoryMoves);
+          score += bonusTime + bonusMoves;
+          updateStats();
+
+          setTimeout(() => {
+            gameArea.innerHTML = `
+              <div class="big-result">
+                Memory completato!<br>
+                <div class="rank">${getRank(score)}</div>
+                Tempo: ${seconds}s<br>
+                Mosse: ${memoryMoves}<br>
+                Bonus tempo: +${bonusTime}<br>
+                Bonus mosse: +${bonusMoves}<br>
+                Punteggio finale: ${score}
+                <div class="center-controls">
+                  <button class="btn-primary" onclick="startMemory()">Gioca ancora</button>
+                </div>
+              </div>
+            `;
+            setMessage("Ottimo lavoro!", "good");
+            speak("Excellent!", {rate:0.9});
+          }, 500);
+        }
+      } else {
+        addWrongPenalty(2);
+        setMessage("Coppia sbagliata. -2 punti.", "bad");
+        setTimeout(() => {
+          a.flipped = false;
+          b.flipped = false;
+          flipped = [];
+          lockBoard = false;
+          renderMemory();
+        }, 900);
+      }
+    }
+
+    function startPronunciationGame(){
+      round++;
+      updateStats();
+
+      pronunciationAnimal = animals[Math.floor(Math.random() * animals.length)];
+      pronunciationOptions = shuffle([
+        pronunciationAnimal,
+        ...shuffle(animals.filter(a => a.id !== pronunciationAnimal.id)).slice(0, 3)
+      ]);
+
+      setMessage("Ascolta bene e riconosci la parola giusta.", "info");
+
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <div class="center-controls">
+          <button class="btn-primary" id="pronPlay">🔊 Pronuncia</button>
+          <button class="btn-white" id="pronSlow">🐢 Lenta</button>
+          <button class="btn-secondary" id="pronRepeat">🔁 Ripeti 2 volte</button>
+        </div>
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "grid quiz-grid";
+      grid.style.marginTop = "18px";
+
+      pronunciationOptions.forEach(animal => {
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.innerHTML = `
+          <div class="emoji" style="font-size:40px;">🔤</div>
+          <div class="en">${animal.en}</div>
+          <div class="it">${animal.it}</div>
+        `;
+        card.onclick = () => checkPronunciationAnswer(animal, card);
+        grid.appendChild(card);
+      });
+
+      gameArea.innerHTML = "";
+      gameArea.appendChild(wrap);
+      gameArea.appendChild(grid);
+
+      document.getElementById("pronPlay").onclick = () => speakAnimal(pronunciationAnimal,false);
+      document.getElementById("pronSlow").onclick = () => speakAnimal(pronunciationAnimal,true);
+      document.getElementById("pronRepeat").onclick = () => {
+        speakAnimal(pronunciationAnimal,true);
+        setTimeout(() => speakAnimal(pronunciationAnimal,false), 1300);
+      };
+
+      setTimeout(() => speakAnimal(pronunciationAnimal,false), 400);
+    }
+
+    function checkPronunciationAnswer(selectedAnimal, selectedCard){
+      const cards = [...document.querySelectorAll(".quiz-grid .card")];
+      cards.forEach(c => c.style.pointerEvents = "none");
+
+      if(selectedAnimal.id === pronunciationAnimal.id){
+        selectedCard.classList.add("correct");
+        const gain = addCorrectPoints(12);
+        setMessage(`Perfetto! +${gain} punti.`, "good");
+        speak("Very good!", {rate:0.9});
+      } else {
+        selectedCard.classList.add("wrong");
+        const idx = pronunciationOptions.findIndex(a => a.id === pronunciationAnimal.id);
+        if(cards[idx]) cards[idx].classList.add("correct");
+        addWrongPenalty(6);
+        setMessage(`No. Era ${pronunciationAnimal.en}. -6 punti.`, "bad");
+        setTimeout(() => speakAnimal(pronunciationAnimal,true), 500);
+      }
+
+      setTimeout(() => startPronunciationGame(), 1800);
+    }
+
+    function startShipGame(){
+      round = 0;
+      score = 0;
+      combo = 0;
+      heard = 0;
+      updateStats();
+
+      const target = animals[Math.floor(Math.random() * animals.length)];
+
+      gameArea.innerHTML = `
+        <div class="center-controls" style="margin-bottom:12px;">
+          <button class="btn-primary" id="shipPlayWord">🔊 Ascolta nome</button>
+          <button class="btn-white" id="shipPlaySlow">🐢 Ascolta piano</button>
+          <button class="btn-secondary" id="shipReplay">🔁 Ripeti bersaglio</button>
+        </div>
+        <div class="ship-wrap">
+          <div class="target-panel">
+            <div class="label">Bersaglio attuale</div>
+            <div class="big-emoji" id="shipTargetEmoji">${target.emoji}</div>
+            <div class="big-word">?</div>
+            <div class="it">${target.it}</div>
+
+            <div class="target-stat">Parola giusta colpita: +10 + combo</div>
+            <div class="target-stat">Parola sbagliata colpita: -6</div>
+            <div class="target-stat">Parola giusta mancata: -8 e -1 vita</div>
+            <div class="target-stat">Parola che colpisce la navicella: -1 vita</div>
+          </div>
+          <canvas id="shipCanvas" width="920" height="580"></canvas>
+        </div>
+      `;
+
+      shipCanvas = document.getElementById("shipCanvas");
+      shipCtx = shipCanvas.getContext("2d");
+
+      shipGame = {
+        target,
+        lives: 5,
+        level: 1,
+        speed: 1.2,
+        shipX: shipCanvas.width / 2,
+        shipY: shipCanvas.height - 48,
+        shipW: 90,
+        shipH: 42,
+        bullets: [],
+        fallingWords: [],
+        spawnTimer: 0,
+        spawnEvery: 78,
+        running: true,
+        targetHits: 0,
+        wrongHits: 0,
+        missedTargets: 0,
+        shipCollisions: 0,
+        stars: Array.from({length:80}, () => ({
+          x: Math.random() * shipCanvas.width,
+          y: Math.random() * shipCanvas.height,
+          r: Math.random() * 2 + 1
+        }))
+      };
+
+      setMessage("Colpisci solo la parola giusta. Se la lasci cadere, perdi vita e punti.", "info");
+
+      shipCanvas.onmousemove = e => {
+        const rect = shipCanvas.getBoundingClientRect();
+        const scaleX = shipCanvas.width / rect.width;
+        shipGame.shipX = (e.clientX - rect.left) * scaleX;
+        const minX = shipGame.shipW / 2;
+        const maxX = shipCanvas.width - shipGame.shipW / 2;
+        if(shipGame.shipX < minX) shipGame.shipX = minX;
+        if(shipGame.shipX > maxX) shipGame.shipX = maxX;
+      };
+
+      shipCanvas.onclick = () => {
+        if(!shipGame || !shipGame.running) return;
+        shipGame.bullets.push({
+          x: shipGame.shipX,
+          y: shipGame.shipY - 18,
+          r: 6,
+          dy: 10
+        });
+      };
+
+      document.getElementById("shipPlayWord").onclick = () => speakAnimal(shipGame.target,false);
+      document.getElementById("shipPlaySlow").onclick = () => speakAnimal(shipGame.target,true);
+      document.getElementById("shipReplay").onclick = () => {
+        speakAnimal(shipGame.target,true);
+        setTimeout(() => speakAnimal(shipGame.target,false), 1200);
+      };
+
+      setTimeout(() => speakAnimal(shipGame.target,false), 400);
+      animateShipGame();
+    }
+
+    function spawnShipWord(){
+      const targetChance = Math.min(0.35, 0.22 + shipGame.level * 0.01);
+      const animal = Math.random() < targetChance
+        ? shipGame.target
+        : shuffle(animals.filter(a => a.id !== shipGame.target.id))[0];
+
+      const w = 160;
+      const h = 58;
+      const x = 20 + Math.random() * (shipCanvas.width - w - 40);
+
+      shipGame.fallingWords.push({
+        animal,
+        x,
+        y: -h - Math.random() * 120,
+        w,
+        h,
+        speed: shipGame.speed + Math.random() * 1.2
+      });
+    }
+
+    function nextShipTarget(){
+      shipGame.target = animals[Math.floor(Math.random() * animals.length)];
+      document.getElementById("shipTargetEmoji").textContent = shipGame.target.emoji;
+      setTimeout(() => speakAnimal(shipGame.target,false), 420);
+    }
+
+    function handleMissedTarget(word){
+      shipGame.missedTargets++;
+      addWrongPenalty(8);
+      loseLife(1);
+      setMessage(`Hai lasciato cadere ${word.animal.en}! -8 punti e -1 vita.`, "bad");
+      speak("Missed", {rate:0.85});
+      nextShipTarget();
+      updateStats();
+
+      if(shipGame.lives <= 0){
+        gameOverShip();
+      }
+    }
+
+    function animateShipGame(){
+      if(!shipGame || !shipCtx) return;
+
+      shipCtx.clearRect(0,0,shipCanvas.width,shipCanvas.height);
+      shipCtx.fillStyle = "#07152d";
+      shipCtx.fillRect(0,0,shipCanvas.width,shipCanvas.height);
+
+      shipGame.stars.forEach(s => {
+        shipCtx.fillStyle = "white";
+        shipCtx.beginPath();
+        shipCtx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        shipCtx.fill();
+      });
+
+      drawShipHud();
+
+      shipGame.spawnTimer++;
+      if(shipGame.spawnTimer >= shipGame.spawnEvery){
+        shipGame.spawnTimer = 0;
+        spawnShipWord();
+      }
+
+      for(let i = shipGame.fallingWords.length - 1; i >= 0; i--){
+        const word = shipGame.fallingWords[i];
+        word.y += word.speed;
+        drawFallingWord(word);
+
+        if(rectsOverlap(
+          word.x, word.y, word.w, word.h,
+          shipGame.shipX - shipGame.shipW/2, shipGame.shipY - shipGame.shipH/2, shipGame.shipW, shipGame.shipH
+        )){
+          shipGame.fallingWords.splice(i,1);
+          shipGame.shipCollisions++;
+          loseLife(1);
+          combo = 0;
+          updateStats();
+
+          if(word.animal.id === shipGame.target.id){
+            addWrongPenalty(8);
+            setMessage(`Il bersaglio ${word.animal.en} ha colpito la navicella! -8 punti e -1 vita.`, "bad");
+            nextShipTarget();
+          } else {
+            setMessage(`Sei stata colpita da ${word.animal.en}! -1 vita.`, "bad");
+          }
+
+          speak("Oh no", {rate:0.9});
+
+          if(shipGame.lives <= 0){
+            gameOverShip();
+            return;
+          }
+          continue;
+        }
+
+        if(word.y > shipCanvas.height + 10){
+          shipGame.fallingWords.splice(i,1);
+
+          if(word.animal.id === shipGame.target.id){
+            handleMissedTarget(word);
+            if(!shipGame || shipGame.lives <= 0) return;
+          }
+        }
+      }
+
+      for(let i = shipGame.bullets.length - 1; i >= 0; i--){
+        const b = shipGame.bullets[i];
+        b.y -= b.dy;
+
+        shipCtx.fillStyle = "#ffd54f";
+        shipCtx.beginPath();
+        shipCtx.arc(b.x,b.y,b.r,0,Math.PI*2);
+        shipCtx.fill();
+
+        if(b.y < -20){
+          shipGame.bullets.splice(i,1);
+          continue;
+        }
+
+        let bulletRemoved = false;
+
+        for(let j = shipGame.fallingWords.length - 1; j >= 0; j--){
+          const w = shipGame.fallingWords[j];
+          if(b.x >= w.x && b.x <= w.x + w.w && b.y >= w.y && b.y <= w.y + w.h){
+            shipGame.bullets.splice(i,1);
+            bulletRemoved = true;
+
+            if(w.animal.id === shipGame.target.id){
+              shipGame.fallingWords.splice(j,1);
+              shipGame.targetHits++;
+              round++;
+              const gain = addCorrectPoints(10);
+              shipGame.level++;
+              shipGame.speed += 0.18;
+              shipGame.spawnEvery = Math.max(28, shipGame.spawnEvery - 2);
+
+              setMessage(`Centro! ${w.animal.en}. +${gain} punti.`, "good");
+              speak("Great!", {rate:0.9});
+              nextShipTarget();
+            } else {
+              shipGame.fallingWords.splice(j,1);
+              shipGame.wrongHits++;
+              addWrongPenalty(6);
+              setMessage(`Hai colpito ${w.animal.en}. -6 punti.`, "bad");
+              speakAnimal(shipGame.target,true);
+            }
+            break;
+          }
+        }
+
+        if(bulletRemoved) continue;
+      }
+
+      drawShip(shipCtx, shipGame.shipX, shipGame.shipY, shipGame.shipW, shipGame.shipH);
+
+      shipAnimation = requestAnimationFrame(animateShipGame);
+    }
+
+    function drawShipHud(){
+      shipCtx.fillStyle = "rgba(255,255,255,.97)";
+      shipCtx.font = "bold 23px Trebuchet MS";
+      shipCtx.textAlign = "left";
+      shipCtx.fillText("Punti: " + score, 18, 32);
+      shipCtx.fillText("Vite: " + "❤️".repeat(shipGame.lives), 18, 64);
+      shipCtx.fillText("Livello: " + shipGame.level, 18, 96);
+      shipCtx.fillText("Velocità: " + shipGame.speed.toFixed(1), 18, 128);
+      shipCtx.fillText("Combo: " + combo, 18, 160);
+
+      shipCtx.textAlign = "center";
+      shipCtx.font = "bold 27px Trebuchet MS";
+      shipCtx.fillText("Ascolta l'animale e colpisci solo la parola giusta", shipCanvas.width/2, 34);
+    }
+
+    function drawFallingWord(word){
+      shipCtx.fillStyle = "rgba(255,255,255,.96)";
+      shipCtx.strokeStyle = "#c5cae9";
+      shipCtx.lineWidth = 3;
+      roundRect(shipCtx, word.x, word.y, word.w, word.h, 18, true, true);
+
+      shipCtx.fillStyle = "#1f2a44";
+      shipCtx.font = "bold 28px Trebuchet MS";
+      shipCtx.textAlign = "center";
+      shipCtx.fillText(word.animal.en, word.x + word.w/2, word.y + 38);
+    }
+
+    function gameOverShip(){
+      shipGame.running = false;
+      cancelAnimationFrame(shipAnimation);
+      shipAnimation = null;
+
+      const oldBest = Number(localStorage.getItem("wild_animals_ship_best") || 0);
+      if(score > oldBest){
+        localStorage.setItem("wild_animals_ship_best", score);
+      }
+      updateStats();
+
+      const totalShotsOnWords = shipGame.targetHits + shipGame.wrongHits;
+      const accuracy = totalShotsOnWords > 0 ? Math.round((shipGame.targetHits / totalShotsOnWords) * 100) : 0;
+      const rank = getRank(score);
+
+      setMessage("Game Over! Ecco i tuoi risultati.", "bad");
+      speak("Game over", {rate:0.9});
+
+      gameArea.innerHTML = `
+        <div class="big-result">
+          Fine partita astronave<br>
+          <div class="rank">${rank}</div>
+          <div>Punteggio finale: <strong>${score}</strong></div>
+          <div>Parole giuste colpite: <strong>${shipGame.targetHits}</strong></div>
+          <div>Parole sbagliate colpite: <strong>${shipGame.wrongHits}</strong></div>
+          <div>Parole giuste mancate: <strong>${shipGame.missedTargets}</strong></div>
+          <div>Collisioni con la navicella: <strong>${shipGame.shipCollisions}</strong></div>
+          <div>Precisione: <strong>${accuracy}%</strong></div>
+          <div>Livello raggiunto: <strong>${shipGame.level}</strong></div>
+          <div>Record migliore: <strong>${localStorage.getItem("wild_animals_ship_best") || 0}</strong></div>
+          <div class="center-controls">
+            <button class="btn-purple" onclick="startShipGame()">Rigioca Astronave</button>
+            <button class="btn-green" onclick="showHall()">Vedi Record</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showHall(){
+      stopAllAudio();
+      clearShipGame();
+      modeTitle.textContent = "Record";
+
+      const best = Number(localStorage.getItem("wild_animals_ship_best") || 0);
+      gameArea.innerHTML = `
+        <div class="big-result">
+          Hall of Fame<br>
+          <div class="rank">${getRank(best)}</div>
+          Record astronave: <strong>${best}</strong>
+          <div class="center-controls">
+            <button class="btn-purple" onclick="setMode('ship')">Vai all'Astronave</button>
+            <button class="btn-primary" onclick="setMode('pronunciation')">Vai a Pronunce</button>
+          </div>
+        </div>
+      `;
+      setMessage("Qui vedi il record migliore raggiunto.", "info");
+    }
+
+    function drawShip(ctx, x, y, w, h){
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = "#90caf9";
+      ctx.beginPath();
+      ctx.moveTo(0, -h/2);
+      ctx.lineTo(w/2.2, h/2);
+      ctx.lineTo(0, h/5);
+      ctx.lineTo(-w/2.2, h/2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ffcc80";
+      ctx.beginPath();
+      ctx.arc(0, -5, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ff7043";
+      ctx.beginPath();
+      ctx.moveTo(-10, h/2);
+      ctx.lineTo(0, h/2 + 16);
+      ctx.lineTo(10, h/2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function rectsOverlap(x1,y1,w1,h1,x2,y2,w2,h2){
+      return x1 < x2 + w2 &&
+             x1 + w1 > x2 &&
+             y1 < y2 + h2 &&
+             y1 + h1 > y2;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke){
+      if(typeof radius === "number"){
+        radius = {tl:radius, tr:radius, br:radius, bl:radius};
+      } else {
+        radius = {tl:0, tr:0, br:0, bl:0, ...radius};
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + radius.tl, y);
+      ctx.lineTo(x + width - radius.tr, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+      ctx.lineTo(x + width, y + height - radius.br);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+      ctx.lineTo(x + radius.bl, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+      ctx.lineTo(x, y + radius.tl);
+      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+      ctx.closePath();
+      if(fill) ctx.fill();
+      if(stroke) ctx.stroke();
+    }
+
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+    updateStats();
+    setMode("study");
+  </script>
+</body>
+</html>
